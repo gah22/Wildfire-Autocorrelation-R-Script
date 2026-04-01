@@ -92,6 +92,40 @@ par(xpd = FALSE)
 # save exactly what you see
 dev.print(png, file = "hist_confidence.png", width = 800, height = 600, res = 150)
 
+# --- Confidence histogram: 65% and above ---
+conf_65 <- firms_df$confidence[!is.na(firms_df$confidence) & firms_df$confidence >= 65]
+
+if (length(conf_65) == 0) stop("No confidence values >= 65.")
+
+conf_q_65 <- quantile(conf_65, probs = c(0.25, 0.5, 0.75), na.rm = TRUE)
+
+brks_65 <- seq(65, 100, by = 5)
+h_65    <- hist(conf_65, breaks = brks_65, plot = FALSE)
+yt_65   <- seq(0, ceiling(max(h_65$counts) / 5) * 5, by = 5)
+top_65  <- max(yt_65)
+
+op <- par(mar = c(4.8, 4.2, 2.0, 2.2) + 0.1, mgp = c(2.0, 0.7, 0))
+on.exit(par(op), add = TRUE)
+
+hist(conf_65,
+     breaks = brks_65, xlim = c(65, 100), ylim = c(0, top_65),
+     yaxs = "i", xaxt = "n", yaxt = "s",
+     main = "", xlab = "Confidence (%)",
+     col = "lightblue", border = "white")
+
+axis(1, at = seq(65, 100, by = 5))
+
+abline(v = conf_q_65, col = c("red", "green", "blue"), lwd = 2, lty = 2)
+
+par(xpd = NA)
+legend("topright",
+       inset = c(0.02, 0.02),
+       legend = c("1st Quartile", "Median", "3rd Quartile"),
+       col = c("red", "green", "blue"), lty = 2, lwd = 2, bty = "n", cex = 0.9)
+par(xpd = FALSE)
+
+dev.print(png, file = "hist_confidence_65plus.png", width = 800, height = 600, res = 150)
+
 
 # --- Brightness histogram (no title, tidy axes, save) ---
 bright_q <- quantile(firms_df$brightness, probs = c(0.25, 0.5, 0.75), na.rm = TRUE)
