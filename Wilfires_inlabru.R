@@ -1677,3 +1677,4 @@ thr90 <- unname(quantile(width95[finite], 0.90, na.rm = TRUE))
 share_clipped <- mean(width95[finite] > thr90)
 
 
+
